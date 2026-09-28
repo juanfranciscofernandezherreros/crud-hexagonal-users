@@ -1,0 +1,69 @@
+package com.example.crud.application.service;
+
+import com.example.crud.domain.model.User;
+import com.example.crud.domain.port.in.CreateUserUseCase;
+import com.example.crud.domain.port.in.DeleteUserUseCase;
+import com.example.crud.domain.port.in.GetAllUsersUseCase;
+import com.example.crud.domain.port.in.GetUserUseCase;
+import com.example.crud.domain.port.in.UpdateUserUseCase;
+import com.example.crud.domain.port.out.UserRepositoryPort;
+
+import java.util.List;
+
+public class UserService implements
+        CreateUserUseCase,
+        GetUserUseCase,
+        GetAllUsersUseCase,
+        UpdateUserUseCase,
+        DeleteUserUseCase {
+
+    private final UserRepositoryPort repository;
+
+    public UserService(UserRepositoryPort repository) {
+        this.repository = repository;
+    }
+
+    @Override
+    public User create(User user) {
+        //TODO Add a specific business rule and exception for duplicate email addresses.
+        return repository.save(user);
+    }
+
+    @Override
+    public User getById(Long id) {
+        return repository.findById(id)
+                //TODO Replace RuntimeException with a domain-specific UserNotFoundException.
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    @Override
+    public List<User> getAll() {
+        //TODO Add pagination when the use case needs to handle large user collections.
+        return repository.findAll();
+    }
+
+    @Override
+    public User update(Long id, User user) {
+        User existing = repository.findById(id)
+                //TODO Replace RuntimeException with a domain-specific UserNotFoundException.
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        User updated = new User(
+                existing.getId(),
+                user.getName(),
+                user.getEmail()
+        );
+
+        return repository.update(updated);
+    }
+
+    @Override
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            //TODO Replace RuntimeException with a domain-specific UserNotFoundException.
+            throw new RuntimeException("User not found");
+        }
+
+        repository.deleteById(id);
+    }
+}
