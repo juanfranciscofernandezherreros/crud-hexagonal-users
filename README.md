@@ -1,8 +1,13 @@
 # CRUD Hexagonal Users
 
-Example CRUD built with Java, Spring Boot, JPA and Hexagonal Architecture (Ports and Adapters), following the article:
+Example CRUD built with Java, Spring Boot, JPA and Hexagonal Architecture (Ports and Adapters).
 
-https://juanfranciscofernandezherreros.github.io/java-spring/crud-arquitectura-hexagonal/es/
+## Related articles
+
+- CRUD with Hexagonal Architecture:
+  https://juanfranciscofernandezherreros.github.io/java-spring/crud-arquitectura-hexagonal/es/
+- Exception handling in Hexagonal Architecture:
+  https://juanfranciscofernandezherreros.github.io/java-spring/excepciones-arquitectura-hexagonal/es/
 
 ## Architecture
 
