@@ -8,6 +8,7 @@ import com.example.crud.domain.port.in.GetUserUseCase;
 import com.example.crud.domain.port.in.UpdateUserUseCase;
 import com.example.crud.infrastructure.adapter.in.rest.dto.CreateUserRequest;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UpdateUserRequest;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,7 +44,7 @@ public class UserController {
     }
 
     @PostMapping
-    public User create(@RequestBody CreateUserRequest request) {
+    public User create(@Valid @RequestBody CreateUserRequest request) {
         //TODO Return UserResponse through UserRestMapper instead of exposing the domain model.
         return createUser.create(
                 new User(null, request.name(), request.email())
@@ -65,7 +66,7 @@ public class UserController {
     @PutMapping("/{id}")
     public User update(
             @PathVariable Long id,
-            @RequestBody UpdateUserRequest request) {
+            @Valid @RequestBody UpdateUserRequest request) {
         //TODO Return UserResponse through UserRestMapper instead of exposing the domain model.
         return updateUser.update(
                 id,
@@ -77,6 +78,4 @@ public class UserController {
     public void delete(@PathVariable Long id) {
         deleteUser.delete(id);
     }
-
-    //TODO Add @ControllerAdvice to translate domain exceptions into consistent HTTP responses.
 }

@@ -59,4 +59,9 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     public boolean existsById(Long id) {
         return repository.existsById(id);
     }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return repository.existsByEmail(email);
+    }
 }

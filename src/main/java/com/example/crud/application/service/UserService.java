@@ -1,5 +1,7 @@
 package com.example.crud.application.service;
 
+import com.example.crud.domain.exception.EmailAlreadyExistsException;
+import com.example.crud.domain.exception.UserNotFoundException;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.in.CreateUserUseCase;
 import com.example.crud.domain.port.in.DeleteUserUseCase;
@@ -25,15 +27,17 @@ public class UserService implements
 
     @Override
     public User create(User user) {
-        //TODO Add a specific business rule and exception for duplicate email addresses.
+        if (repository.existsByEmail(user.getEmail())) {
+            throw new EmailAlreadyExistsException(user.getEmail());
+        }
+
         return repository.save(user);
     }
 
     @Override
     public User getById(Long id) {
         return repository.findById(id)
-                //TODO Replace RuntimeException with a domain-specific UserNotFoundException.
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(id));
     }
 
     @Override
@@ -45,8 +49,12 @@ public class UserService implements
     @Override
     public User update(Long id, User user) {
         User existing = repository.findById(id)
-                //TODO Replace RuntimeException with a domain-specific UserNotFoundException.
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(id));
+
+        if (!existing.getEmail().equals(user.getEmail())
+                && repository.existsByEmail(user.getEmail())) {
+            throw new EmailAlreadyExistsException(user.getEmail());
+        }
 
         User updated = new User(
                 existing.getId(),
@@ -60,8 +68,7 @@ public class UserService implements
     @Override
     public void delete(Long id) {
         if (!repository.existsById(id)) {
-            //TODO Replace RuntimeException with a domain-specific UserNotFoundException.
-            throw new RuntimeException("User not found");
+            throw new UserNotFoundException(id);
         }
 
         repository.deleteById(id);

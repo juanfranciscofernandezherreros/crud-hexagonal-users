@@ -1,5 +1,6 @@
 package com.example.crud.infrastructure.adapter.out.persistence.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,7 +17,7 @@ public class UserEntity {
 
     private String name;
 
-    //TODO Add a unique database constraint when email uniqueness becomes a business requirement.
+    @Column(unique = true)
     private String email;
 
     public UserEntity() {

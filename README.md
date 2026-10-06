@@ -14,6 +14,10 @@ Example CRUD built with Java, Spring Boot, JPA and Hexagonal Architecture (Ports
 ```
 src/main/java/com/example/crud
 ├── domain
+│   ├── exception
+│   │   ├── DomainException.java
+│   │   ├── UserNotFoundException.java
+│   │   └── EmailAlreadyExistsException.java
 │   ├── model
 │   │   └── User.java
 │   └── port
@@ -32,6 +36,8 @@ src/main/java/com/example/crud
 │   ├── adapter
 │   │   ├── in
 │   │   │   └── rest
+│   │   │       ├── ApiError.java
+│   │   │       ├── GlobalExceptionHandler.java
 │   │   │       ├── UserController.java
 │   │   │       ├── dto
 │   │   │       │   ├── CreateUserRequest.java
@@ -52,6 +58,17 @@ src/main/java/com/example/crud
 │       └── BeanConfiguration.java
 └── CrudApplication.java
 ```
+
+## Exception handling
+
+Business errors are expressed by domain exceptions and translated to HTTP only in the REST adapter:
+
+- missing user -> `404 Not Found`
+- duplicated email -> `409 Conflict`
+- invalid request DTO -> `400 Bad Request`
+- unexpected error -> `500 Internal Server Error`
+
+Email uniqueness is checked by the application and also enforced by a unique database constraint.
 
 ## Requirements
 
@@ -84,4 +101,4 @@ curl -X POST http://localhost:8080/users \
   -d '{"name":"Carlos","email":"carlos@email.com"}'
 ```
 
-The `//TODO` comments intentionally mark the next production-oriented improvements described in the article.
+The remaining `//TODO` comments mark improvements outside the exception-handling scope.
