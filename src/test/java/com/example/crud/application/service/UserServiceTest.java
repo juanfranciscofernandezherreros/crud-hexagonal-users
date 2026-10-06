@@ -1,5 +1,7 @@
 package com.example.crud.application.service;
 
+import com.example.crud.domain.exception.EmailAlreadyExistsException;
+import com.example.crud.domain.exception.UserNotFoundException;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.out.UserRepositoryPort;
 import org.junit.jupiter.api.Test;
@@ -8,7 +10,9 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -22,6 +26,7 @@ class UserServiceTest {
         User input = new User(null, "Ana", "ana@email.com");
         User saved = new User(1L, "Ana", "ana@email.com");
 
+        when(repository.existsByEmail(input.getEmail())).thenReturn(false);
         when(repository.save(input)).thenReturn(saved);
 
         User result = service.create(input);
@@ -30,6 +35,24 @@ class UserServiceTest {
         assertEquals("Ana", result.getName());
         assertEquals("ana@email.com", result.getEmail());
         verify(repository).save(input);
+    }
+
+    @Test
+    void shouldRejectDuplicatedEmail() {
+        User input = new User(null, "Ana", "ana@email.com");
+
+        when(repository.existsByEmail(input.getEmail())).thenReturn(true);
+
+        EmailAlreadyExistsException exception = assertThrows(
+                EmailAlreadyExistsException.class,
+                () -> service.create(input)
+        );
+
+        assertEquals(
+                "A user with email ana@email.com already exists",
+                exception.getMessage()
+        );
+        verify(repository, never()).save(any());
     }
 
     @Test
@@ -47,13 +70,39 @@ class UserServiceTest {
     void shouldThrowWhenUserDoesNotExist() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
+        UserNotFoundException exception = assertThrows(
+                UserNotFoundException.class,
                 () -> service.getById(99L)
         );
 
-        assertEquals("User not found", exception.getMessage());
+        assertEquals("User with id 99 was not found", exception.getMessage());
     }
 
-    //TODO Add integration tests for the persistence and REST adapters.
+    @Test
+    void shouldRejectDuplicatedEmailWhenUpdating() {
+        User existing = new User(1L, "Ana", "ana@email.com");
+        User update = new User(1L, "Ana", "other@email.com");
+
+        when(repository.findById(1L)).thenReturn(Optional.of(existing));
+        when(repository.existsByEmail("other@email.com")).thenReturn(true);
+
+        assertThrows(
+                EmailAlreadyExistsException.class,
+                () -> service.update(1L, update)
+        );
+
+        verify(repository, never()).update(any());
+    }
+
+    @Test
+    void shouldThrowWhenDeletingMissingUser() {
+        when(repository.existsById(99L)).thenReturn(false);
+
+        assertThrows(
+                UserNotFoundException.class,
+                () -> service.delete(99L)
+        );
+
+        verify(repository, never()).deleteById(99L);
+    }
 }
