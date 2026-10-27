@@ -1,104 +1,271 @@
 # CRUD Hexagonal Users
 
-Example CRUD built with Java, Spring Boot, JPA and Hexagonal Architecture (Ports and Adapters).
+A REST API example for managing users (create, read, update and delete), built with **Java 21**, **Spring Boot 3.5.6** and **Hexagonal Architecture (Ports and Adapters)**.
 
-## Related articles
+The project focuses on separating business use cases from HTTP and database concerns. It also demonstrates request validation, domain-specific exceptions and unit testing.
 
-- CRUD with Hexagonal Architecture:
-  https://juanfranciscofernandezherreros.github.io/java-spring/crud-arquitectura-hexagonal/es/
-- Exception handling in Hexagonal Architecture:
-  https://juanfranciscofernandezherreros.github.io/java-spring/excepciones-arquitectura-hexagonal/es/
+## Tech stack
+
+- Java 21
+- Spring Boot 3.5.6 (Spring Web, Bean Validation and Spring Data JPA)
+- H2 in-memory database
+- Maven
+- JUnit 5 and Mockito (unit tests)
 
 ## Architecture
 
+The dependency direction is **infrastructure → application/domain**, not the other way around:
+
+```text
+HTTP client
+    |
+    v
+UserController (REST input adapter)
+    |
+    v
+Input ports (use cases) --> UserService (application)
+                                |
+                                v
+                       UserRepositoryPort (output port)
+                                ^
+                                |
+                    UserPersistenceAdapter (JPA output adapter)
+                                |
+                                v
+                      JpaUserRepository + H2
 ```
-src/main/java/com/example/crud
-├── domain
-│   ├── exception
+
+Key source files under `src/main/java/com/example/crud`:
+
+```text
+com/example/crud/
+├── domain/
+│   ├── model/User.java
+│   ├── exception/
 │   │   ├── DomainException.java
 │   │   ├── UserNotFoundException.java
 │   │   └── EmailAlreadyExistsException.java
-│   ├── model
-│   │   └── User.java
-│   └── port
-│       ├── in
+│   └── port/
+│       ├── in/
 │       │   ├── CreateUserUseCase.java
 │       │   ├── GetUserUseCase.java
 │       │   ├── GetAllUsersUseCase.java
 │       │   ├── UpdateUserUseCase.java
 │       │   └── DeleteUserUseCase.java
-│       └── out
-│           └── UserRepositoryPort.java
-├── application
-│   └── service
-│       └── UserService.java
-├── infrastructure
-│   ├── adapter
-│   │   ├── in
-│   │   │   └── rest
-│   │   │       ├── ApiError.java
-│   │   │       ├── GlobalExceptionHandler.java
-│   │   │       ├── UserController.java
-│   │   │       ├── dto
-│   │   │       │   ├── CreateUserRequest.java
-│   │   │       │   ├── UpdateUserRequest.java
-│   │   │       │   └── UserResponse.java
-│   │   │       └── mapper
-│   │   │           └── UserRestMapper.java
-│   │   └── out
-│   │       └── persistence
-│   │           ├── UserPersistenceAdapter.java
-│   │           ├── entity
-│   │           │   └── UserEntity.java
-│   │           ├── repository
-│   │           │   └── JpaUserRepository.java
-│   │           └── mapper
-│   │               └── UserPersistenceMapper.java
-│   └── config
-│       └── BeanConfiguration.java
+│       └── out/UserRepositoryPort.java
+├── application/service/UserService.java
+├── infrastructure/
+│   ├── adapter/
+│   │   ├── in/rest/
+│   │   │   ├── UserController.java
+│   │   │   ├── GlobalExceptionHandler.java
+│   │   │   ├── ApiError.java
+│   │   │   ├── dto/
+│   │   │   │   ├── CreateUserRequest.java
+│   │   │   │   ├── UpdateUserRequest.java
+│   │   │   │   └── UserResponse.java
+│   │   │   └── mapper/UserRestMapper.java
+│   │   └── out/persistence/
+│   │       ├── UserPersistenceAdapter.java
+│   │       ├── entity/UserEntity.java
+│   │       ├── repository/JpaUserRepository.java
+│   │       └── mapper/UserPersistenceMapper.java
+│   └── config/BeanConfiguration.java
 └── CrudApplication.java
 ```
 
-## Exception handling
+- **Domain:** user model, business exceptions and input/output port interfaces. No dependency on Spring or JPA.
+- **Application:** `UserService` implements the five input ports and applies user-related rules.
+- **REST input adapter:** exposes HTTP endpoints and validates request DTOs.
+- **Persistence output adapter:** implements `UserRepositoryPort` using Spring Data JPA and converts between domain objects and JPA entities.
+- **Configuration:** `BeanConfiguration` wires `UserService` to the repository port.
 
-Business errors are expressed by domain exceptions and translated to HTTP only in the REST adapter:
+> **Current implementation note:** `UserController` returns `User` domain objects directly. `UserResponse` and `UserRestMapper` exist, but are not yet used by the controller (see the TODOs in the source code).
 
-- missing user -> `404 Not Found`
-- duplicated email -> `409 Conflict`
-- invalid request DTO -> `400 Bad Request`
-- unexpected error -> `500 Internal Server Error`
+## Prerequisites
 
-Email uniqueness is checked by the application and also enforced by a unique database constraint.
+- **JDK 21**
+- **Maven 3.9+** installed and available on your PATH
 
-## Requirements
+## Run locally
 
-- Java 21
-- Maven 3.9+
+Clone the repository:
 
-## Run
+```bash
+git clone https://github.com/juanfranciscofernandezherreros/crud-hexagonal-users.git
+cd crud-hexagonal-users
+```
+
+Start the API:
 
 ```bash
 mvn spring-boot:run
 ```
 
-The application uses an in-memory H2 database for the example.
-
-## Endpoints
-
-| Method | Route | Description |
-|---|---|---|
-| POST | `/users` | Create a user |
-| GET | `/users` | List users |
-| GET | `/users/{id}` | Get a user |
-| PUT | `/users/{id}` | Update a user |
-| DELETE | `/users/{id}` | Delete a user |
-
-Example:
+The API is available at **http://localhost:8080** (default Spring Boot port). You can also build and run the JAR:
 
 ```bash
-curl -X POST http://localhost:8080/users \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Carlos","email":"carlos@email.com"}'
+mvn clean package
+java -jar target/crud-hexagonal-users-0.0.1-SNAPSHOT.jar
 ```
 
-The remaining `//TODO` comments mark improvements outside the exception-handling scope.
+## Database configuration
+
+The default configuration is in [`src/main/resources/application.properties`](src/main/resources/application.properties):
+
+| Setting | Value |
+| --- | --- |
+| JDBC URL | `jdbc:h2:mem:usersdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE` |
+| Username | `sa` |
+| Password | Empty |
+| Hibernate schema mode | `create-drop` |
+| H2 console | `http://localhost:8080/h2-console` |
+
+To inspect the database while the app is running, open the H2 console and use the JDBC URL and credentials above. The `users` table is mapped by `UserEntity`; the `email` column has a unique constraint.
+
+**Data is temporary:** the database is in memory, and the schema is recreated for each application run. The H2 console and `create-drop` configuration are intended for local development, not production.
+
+## REST API
+
+Base URL: `http://localhost:8080/users`
+
+| Method | Endpoint | Purpose | Success response |
+| --- | --- | --- | --- |
+| `POST` | `/users` | Create a user | `200 OK` + user JSON |
+| `GET` | `/users` | List all users | `200 OK` + JSON array |
+| `GET` | `/users/{id}` | Get a user by ID | `200 OK` + user JSON |
+| `PUT` | `/users/{id}` | Replace name and email | `200 OK` + user JSON |
+| `DELETE` | `/users/{id}` | Delete a user | `200 OK` + empty body |
+
+The status codes above reflect the **current controller implementation**: there is no explicit `201 Created` for POST or `204 No Content` for DELETE.
+
+### Request and response format
+
+`POST` and `PUT` accept a JSON object with the following fields:
+
+| Field | Type | Validation |
+| --- | --- | --- |
+| `name` | string | Required and must not be blank (`@NotBlank`) |
+| `email` | string | Required, not blank and a valid email format (`@NotBlank`, `@Email`) |
+
+Example request:
+
+```json
+{
+  "name": "Ana",
+  "email": "ana@example.com"
+}
+```
+
+Successful create, get and update responses currently serialize the domain `User` object:
+
+```json
+{
+  "id": 1,
+  "name": "Ana",
+  "email": "ana@example.com"
+}
+```
+
+### cURL examples
+
+Create a user:
+
+```bash
+curl -i -X POST http://localhost:8080/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ana","email":"ana@example.com"}'
+```
+
+List users:
+
+```bash
+curl -i http://localhost:8080/users
+```
+
+Get user with ID 1:
+
+```bash
+curl -i http://localhost:8080/users/1
+```
+
+Update user with ID 1 (send both fields):
+
+```bash
+curl -i -X PUT http://localhost:8080/users/1 \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ana García","email":"ana.garcia@example.com"}'
+```
+
+Delete user with ID 1:
+
+```bash
+curl -i -X DELETE http://localhost:8080/users/1
+```
+
+IDs in these examples are illustrative; use an ID returned by your running application.
+
+## Validation and error handling
+
+Business exceptions are defined in the domain and translated to HTTP by `GlobalExceptionHandler` in the REST adapter:
+
+| Scenario | HTTP status | Response body |
+| --- | --- | --- |
+| User does not exist | `404 Not Found` | `ApiError` JSON |
+| Email already belongs to a user | `409 Conflict` | `ApiError` JSON |
+| Invalid `POST`/`PUT` request fields | `400 Bad Request` | JSON object mapping field names to validation messages |
+| Unhandled exception | `500 Internal Server Error` | `ApiError` JSON with generic message |
+
+Example `404` body (timestamp shown for illustration):
+
+```json
+{
+  "timestamp": "2026-01-01T12:00:00Z",
+  "status": 404,
+  "error": "Not Found",
+  "message": "User with id 99 was not found",
+  "path": "/users/99"
+}
+```
+
+Example validation error format:
+
+```json
+{
+  "name": "must not be blank",
+  "email": "must be a well-formed email address"
+}
+```
+
+The application checks email uniqueness before creation or email changes, and the database also enforces a unique constraint. Only the explicitly handled `EmailAlreadyExistsException` is mapped to `409`; an unexpected database constraint failure is not separately translated.
+
+## Tests
+
+Run the unit tests with:
+
+```bash
+mvn test
+```
+
+The current test suite is in [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java). It uses **JUnit 5** and **Mockito** to test application logic independently of JPA and HTTP, including:
+
+- Creating a user
+- Rejecting a duplicate email on creation
+- Retrieving a user by ID
+- Handling a missing user
+- Rejecting a duplicate email on update
+- Handling deletion of a missing user
+
+## Current scope and possible improvements
+
+This is a learning example, not a production-ready user-management service. The code includes TODOs for:
+
+- Returning `UserResponse` via `UserRestMapper` instead of exposing domain objects from REST endpoints.
+- Adding pagination to `GET /users` when necessary.
+
+Other possible extensions include integration tests for REST/persistence, stronger handling of concurrent duplicate-email writes, and a production database configuration.
+
+## Related articles
+
+- [CRUD with Hexagonal Architecture](https://juanfranciscofernandezherreros.github.io/java-spring/crud-arquitectura-hexagonal/es/)
+- [Exception handling in Hexagonal Architecture](https://juanfranciscofernandezherreros.github.io/java-spring/excepciones-arquitectura-hexagonal/es/)
