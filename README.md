@@ -80,7 +80,7 @@ com/example/crud/
 - **Persistence output adapter:** implements `UserRepositoryPort` using Spring Data JPA and converts between domain objects and JPA entities.
 - **Configuration:** `BeanConfiguration` wires `UserService` to the repository port.
 
-> **Current implementation note:** `UserController` returns `User` domain objects directly. `UserResponse` and `UserRestMapper` exist, but are not yet used by the controller (see the TODOs in the source code).
+> **REST boundary:** `UserController` converts request DTOs to domain users and domain results to `UserResponse` using `UserRestMapper`. The public HTTP contract is independent of the domain model. [Follow the step-by-step tutorial](https://juanfranciscofernandezherreros.github.io/java-spring/dtos-mappers-arquitectura-hexagonal/es/).
 
 ## Prerequisites
 
@@ -157,7 +157,7 @@ Example request:
 }
 ```
 
-Successful create, get and update responses currently serialize the domain `User` object:
+Successful create, get and update responses serialize `UserResponse` DTOs, not domain `User` objects:
 
 ```json
 {
@@ -247,7 +247,7 @@ Run the unit tests with:
 mvn test
 ```
 
-The current test suite is in [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java). It uses **JUnit 5** and **Mockito** to test application logic independently of JPA and HTTP, including:
+The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java) and [`UserRestBoundaryTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserRestBoundaryTest.java). It uses **JUnit 5** and **Mockito** to test application logic and DTO conversions independently of JPA, including:
 
 - Creating a user
 - Rejecting a duplicate email on creation
@@ -255,6 +255,9 @@ The current test suite is in [`UserServiceTest.java`](src/test/java/com/example/
 - Handling a missing user
 - Rejecting a duplicate email on update
 - Handling deletion of a missing user
+- Converting create/update DTOs into domain objects
+- Returning response DTOs for create, get, list and update
+- Delegating DELETE without changing its behavior
 
 ## Current scope and possible improvements
 
