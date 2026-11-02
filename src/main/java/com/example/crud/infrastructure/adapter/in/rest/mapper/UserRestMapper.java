@@ -1,6 +1,8 @@
 package com.example.crud.infrastructure.adapter.in.rest.mapper;
 
 import com.example.crud.domain.model.User;
+import com.example.crud.infrastructure.adapter.in.rest.dto.CreateUserRequest;
+import com.example.crud.infrastructure.adapter.in.rest.dto.UpdateUserRequest;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UserResponse;
 import org.springframework.stereotype.Component;
 
@@ -15,5 +17,11 @@ public class UserRestMapper {
         );
     }
 
-    //TODO Use this mapper from UserController so the HTTP contract does not expose the domain model directly.
+    public User toDomain(CreateUserRequest request) {
+        return new User(null, request.name(), request.email());
+    }
+
+    public User toDomain(Long id, UpdateUserRequest request) {
+        return new User(id, request.name(), request.email());
+    }
 }
