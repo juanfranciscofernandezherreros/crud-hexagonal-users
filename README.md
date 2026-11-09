@@ -228,14 +228,19 @@ Example `404` body (timestamp shown for illustration):
 }
 ```
 
-Example validation error format:
+Validation errors use a stable code plus field-level messages. Clients can branch on `code` without depending on the wording:
 
 ```json
 {
-  "name": "must not be blank",
-  "email": "must be a well-formed email address"
+  "code": "VALIDATION_ERROR",
+  "errors": {
+    "name": "name is required",
+    "email": "email must be valid"
+  }
 }
 ```
+
+The constraints live on `CreateUserRequest` and `UpdateUserRequest`, both inside the REST input adapter. `User` and the application service do not import Jakarta Validation. The REST adapter rejects malformed input before invoking a use case.
 
 The application checks email uniqueness before creation or email changes, and the database also enforces a unique constraint. Only the explicitly handled `EmailAlreadyExistsException` is mapped to `409`; an unexpected database constraint failure is not separately translated.
 
@@ -247,7 +252,7 @@ Run the unit tests with:
 mvn test
 ```
 
-The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java) and [`UserRestBoundaryTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserRestBoundaryTest.java). It uses **JUnit 5** and **Mockito** to test application logic and DTO conversions independently of JPA, including:
+The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java), [`UserRestBoundaryTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserRestBoundaryTest.java) and [`UserValidationHttpTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserValidationHttpTest.java). It uses **JUnit 5**, **Mockito** and **MockMvc** to test application logic, DTO conversions and the HTTP validation boundary without starting a database, including:
 
 - Creating a user
 - Rejecting a duplicate email on creation
@@ -258,15 +263,15 @@ The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/
 - Converting create/update DTOs into domain objects
 - Returning response DTOs for create, get, list and update
 - Delegating DELETE without changing its behavior
+- Returning a structured `400 Bad Request` for invalid POST and PUT payloads
+- Verifying invalid requests never reach the application use cases
+- Passing valid requests through to the use case
 
 ## Current scope and possible improvements
 
-This is a learning example, not a production-ready user-management service. The code includes TODOs for:
+This is a learning example, not a production-ready user-management service. The REST adapter now validates request syntax before calling the use cases and returns a structured validation error. The next planned improvement is pagination for `GET /users`.
 
-- Returning `UserResponse` via `UserRestMapper` instead of exposing domain objects from REST endpoints.
-- Adding pagination to `GET /users` when necessary.
-
-Other possible extensions include integration tests for REST/persistence, stronger handling of concurrent duplicate-email writes, and a production database configuration.
+Other possible extensions include persistence integration tests, stronger handling of concurrent duplicate-email writes, and a production database configuration.
 
 ## Related articles
 
