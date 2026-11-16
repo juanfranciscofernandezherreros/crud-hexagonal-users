@@ -10,7 +10,7 @@ The project focuses on separating business use cases from HTTP and database conc
 - Spring Boot 3.5.6 (Spring Web, Bean Validation and Spring Data JPA)
 - H2 in-memory database
 - Maven
-- JUnit 5 and Mockito (unit tests)
+- JUnit 5, Mockito and Spring Boot Test (unit and persistence integration tests)
 
 ## Architecture
 
@@ -242,7 +242,7 @@ Validation errors use a stable code plus field-level messages. Clients can branc
 
 The constraints live on `CreateUserRequest` and `UpdateUserRequest`, both inside the REST input adapter. `User` and the application service do not import Jakarta Validation. The REST adapter rejects malformed input before invoking a use case.
 
-The application checks email uniqueness before creation or email changes, and the database also enforces a unique constraint. Only the explicitly handled `EmailAlreadyExistsException` is mapped to `409`; an unexpected database constraint failure is not separately translated.
+The application checks email uniqueness before creation or an email change to return a quick, readable domain error. That check alone is not concurrency-safe: two requests can both observe that an email is free. The database therefore owns a named unique constraint, `uk_users_email`, and `UserPersistenceAdapter` translates only a violation of that constraint into `EmailAlreadyExistsException`. The REST adapter maps that domain exception to `409 Conflict`. Other integrity failures are rethrown instead of being misreported as duplicate emails.
 
 ## Tests
 
@@ -252,7 +252,7 @@ Run the unit tests with:
 mvn test
 ```
 
-The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java), [`UserRestBoundaryTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserRestBoundaryTest.java) and [`UserValidationHttpTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserValidationHttpTest.java). It uses **JUnit 5**, **Mockito** and **MockMvc** to test application logic, DTO conversions and the HTTP validation boundary without starting a database, including:
+The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java), [`UserRestBoundaryTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserRestBoundaryTest.java), [`UserValidationHttpTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserValidationHttpTest.java) and [`UserPersistenceConcurrencyTest.java`](src/test/java/com/example/crud/infrastructure/adapter/out/persistence/UserPersistenceConcurrencyTest.java). It uses **JUnit 5**, **Mockito**, **MockMvc** and a real H2-backed Spring context to test application logic, DTO conversions, the HTTP validation boundary and concurrent persistence writes, including:
 
 - Creating a user
 - Rejecting a duplicate email on creation
@@ -266,12 +266,14 @@ The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/
 - Returning a structured `400 Bad Request` for invalid POST and PUT payloads
 - Verifying invalid requests never reach the application use cases
 - Passing valid requests through to the use case
+- Forcing two requests past the email pre-check before either insert, then verifying that exactly one insert succeeds and the other becomes `EmailAlreadyExistsException`
+- Confirming the unique-constraint failure is translated at the persistence adapter rather than leaking a database exception
 
 ## Current scope and possible improvements
 
 This is a learning example, not a production-ready user-management service. The REST adapter now validates request syntax before calling the use cases and returns a structured validation error. The next planned improvement is pagination for `GET /users`.
 
-Other possible extensions include persistence integration tests, stronger handling of concurrent duplicate-email writes, and a production database configuration.
+Other possible extensions include a case-insensitive email policy, migration-managed schema evolution with Flyway or Liquibase, and a production database configuration. The current example compares email values exactly; it does not silently lowercase or otherwise normalize addresses.
 
 ## Related articles
 
