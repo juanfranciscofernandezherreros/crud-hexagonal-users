@@ -1,10 +1,13 @@
 package com.example.crud.infrastructure.adapter.out.persistence;
 
+import com.example.crud.domain.exception.EmailAlreadyExistsException;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.out.UserRepositoryPort;
 import com.example.crud.infrastructure.adapter.out.persistence.entity.UserEntity;
 import com.example.crud.infrastructure.adapter.out.persistence.mapper.UserPersistenceMapper;
 import com.example.crud.infrastructure.adapter.out.persistence.repository.JpaUserRepository;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -25,8 +28,7 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
 
     @Override
     public User save(User user) {
-        UserEntity saved = repository.save(mapper.toEntity(user));
-        return mapper.toDomain(saved);
+        return persist(user);
     }
 
     @Override
@@ -45,9 +47,48 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
 
     @Override
     public User update(User user) {
-        return mapper.toDomain(
-                repository.save(mapper.toEntity(user))
-        );
+        return persist(user);
+    }
+
+    private User persist(User user) {
+        try {
+            UserEntity saved = repository.saveAndFlush(mapper.toEntity(user));
+            return mapper.toDomain(saved);
+        } catch (DataIntegrityViolationException exception) {
+            if (isEmailUniqueConstraintViolation(exception)) {
+                throw new EmailAlreadyExistsException(user.getEmail());
+            }
+            throw exception;
+        }
+    }
+
+    private boolean isEmailUniqueConstraintViolation(DataIntegrityViolationException exception) {
+        Throwable cause = exception;
+
+        while (cause != null) {
+            if (cause instanceof ConstraintViolationException violation) {
+                String constraintName = violation.getConstraintName();
+                if (constraintName == null) {
+                    return false;
+                }
+
+                // H2 may expose a generated index name based on the declared constraint.
+                String databaseName = constraintName.substring(constraintName.lastIndexOf('.') + 1);
+                String generatedIndexPrefix = UserEntity.EMAIL_UNIQUE_CONSTRAINT + "_INDEX_";
+
+                return UserEntity.EMAIL_UNIQUE_CONSTRAINT.equalsIgnoreCase(databaseName)
+                        || databaseName.regionMatches(
+                                true,
+                                0,
+                                generatedIndexPrefix,
+                                0,
+                                generatedIndexPrefix.length()
+                        );
+            }
+            cause = cause.getCause();
+        }
+
+        return false;
     }
 
     @Override
