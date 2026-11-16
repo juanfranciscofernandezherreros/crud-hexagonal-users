@@ -6,10 +6,19 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "users")
+@Table(
+        name = "users",
+        uniqueConstraints = @UniqueConstraint(
+                name = UserEntity.EMAIL_UNIQUE_CONSTRAINT,
+                columnNames = "email"
+        )
+)
 public class UserEntity {
+
+    public static final String EMAIL_UNIQUE_CONSTRAINT = "uk_users_email";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -17,7 +26,7 @@ public class UserEntity {
 
     private String name;
 
-    @Column(unique = true)
+    @Column(nullable = false)
     private String email;
 
     public UserEntity() {
