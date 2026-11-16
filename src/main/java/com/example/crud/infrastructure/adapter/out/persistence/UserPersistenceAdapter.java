@@ -68,7 +68,22 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
         while (cause != null) {
             if (cause instanceof ConstraintViolationException violation) {
                 String constraintName = violation.getConstraintName();
-                return UserEntity.EMAIL_UNIQUE_CONSTRAINT.equalsIgnoreCase(constraintName);
+                if (constraintName == null) {
+                    return false;
+                }
+
+                // H2 may expose a generated index name based on the declared constraint.
+                String databaseName = constraintName.substring(constraintName.lastIndexOf('.') + 1);
+                String generatedIndexPrefix = UserEntity.EMAIL_UNIQUE_CONSTRAINT + "_INDEX_";
+
+                return UserEntity.EMAIL_UNIQUE_CONSTRAINT.equalsIgnoreCase(databaseName)
+                        || databaseName.regionMatches(
+                                true,
+                                0,
+                                generatedIndexPrefix,
+                                0,
+                                generatedIndexPrefix.length()
+                        );
             }
             cause = cause.getCause();
         }
