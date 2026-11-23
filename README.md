@@ -252,14 +252,15 @@ Run the unit tests with:
 mvn test
 ```
 
-The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java), [`UserRestBoundaryTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserRestBoundaryTest.java), [`UserValidationHttpTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserValidationHttpTest.java) and [`UserPersistenceConcurrencyTest.java`](src/test/java/com/example/crud/infrastructure/adapter/out/persistence/UserPersistenceConcurrencyTest.java). It uses **JUnit 5**, **Mockito**, **MockMvc** and a real H2-backed Spring context to test application logic, DTO conversions, the HTTP validation boundary and concurrent persistence writes, including:
+The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/application/service/UserServiceTest.java), [`UserRestBoundaryTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserRestBoundaryTest.java), [`UserValidationHttpTest.java`](src/test/java/com/example/crud/infrastructure/adapter/in/rest/UserValidationHttpTest.java), [`UserPersistenceAdapterTest.java`](src/test/java/com/example/crud/infrastructure/adapter/out/persistence/UserPersistenceAdapterTest.java) and [`UserPersistenceConcurrencyTest.java`](src/test/java/com/example/crud/infrastructure/adapter/out/persistence/UserPersistenceConcurrencyTest.java). It uses **JUnit 5**, **Mockito**, **MockMvc**, `@DataJpaTest` and a full H2-backed Spring context to test application rules, controller/DTO boundaries, HTTP validation, JPA mapping and persistence constraints, and concurrent writes. The test layers are deliberately different: the application tests instantiate `UserService` with a mock output port; REST tests exercise the controller boundary with isolated collaborators and MockMvc; the JPA slice loads the real entity mapping, Spring Data repository and persistence adapter without starting the complete application; the concurrency test uses `@SpringBootTest` because it verifies the assembled persistence path. The suite covers:
 
 - Creating a user
 - Rejecting a duplicate email on creation
-- Retrieving a user by ID
+- Retrieving a user by ID and listing users
 - Handling a missing user
+- Updating an existing user and rejecting updates for missing users
 - Rejecting a duplicate email on update
-- Handling deletion of a missing user
+- Deleting an existing user and handling deletion of a missing user
 - Converting create/update DTOs into domain objects
 - Returning response DTOs for create, get, list and update
 - Delegating DELETE without changing its behavior
@@ -267,6 +268,7 @@ The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/
 - Verifying invalid requests never reach the application use cases
 - Passing valid requests through to the use case
 - Forcing two requests past the email pre-check before either insert, then verifying that exactly one insert succeeds and the other becomes `EmailAlreadyExistsException`
+- Verifying persistence adapter save/read/list/update operations and domain/entity mapping with a JPA test slice
 - Confirming the unique-constraint failure is translated at the persistence adapter rather than leaking a database exception
 
 ## Current scope and possible improvements

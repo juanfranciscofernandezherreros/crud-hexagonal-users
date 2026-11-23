@@ -6,11 +6,13 @@ import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.out.UserRepositoryPort;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -62,7 +64,9 @@ class UserServiceTest {
 
         User result = service.getById(1L);
 
-        assertEquals(saved, result);
+        assertEquals(saved.getId(), result.getId());
+        assertEquals(saved.getName(), result.getName());
+        assertEquals(saved.getEmail(), result.getEmail());
         verify(repository).findById(1L);
     }
 
@@ -79,6 +83,54 @@ class UserServiceTest {
     }
 
     @Test
+    void shouldReturnAllUsers() {
+        when(repository.findAll()).thenReturn(List.of(
+                new User(1L, "Ana", "ana@email.com"),
+                new User(2L, "Luis", "luis@email.com")
+        ));
+
+        List<User> result = service.getAll();
+
+        assertEquals(2, result.size());
+        assertEquals("Ana", result.get(0).getName());
+        assertEquals("luis@email.com", result.get(1).getEmail());
+        verify(repository).findAll();
+    }
+
+    @Test
+    void shouldUpdateExistingUser() {
+        User existing = new User(1L, "Ana", "ana@email.com");
+        User input = new User(1L, "Ana García", "ana.garcia@email.com");
+        User updated = new User(1L, "Ana García", "ana.garcia@email.com");
+
+        when(repository.findById(1L)).thenReturn(Optional.of(existing));
+        when(repository.existsByEmail("ana.garcia@email.com")).thenReturn(false);
+        when(repository.update(any(User.class))).thenReturn(updated);
+
+        User result = service.update(1L, input);
+
+        assertEquals(1L, result.getId());
+        assertEquals("Ana García", result.getName());
+        assertEquals("ana.garcia@email.com", result.getEmail());
+        verify(repository).update(argThat(user ->
+                user.getId().equals(1L)
+                        && "Ana García".equals(user.getName())
+                        && "ana.garcia@email.com".equals(user.getEmail())));
+    }
+
+    @Test
+    void shouldThrowWhenUpdatingMissingUser() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(
+                UserNotFoundException.class,
+                () -> service.update(99L, new User(99L, "Ana", "ana@email.com"))
+        );
+
+        verify(repository, never()).update(any());
+    }
+
+    @Test
     void shouldRejectDuplicatedEmailWhenUpdating() {
         User existing = new User(1L, "Ana", "ana@email.com");
         User update = new User(1L, "Ana", "other@email.com");
@@ -92,6 +144,16 @@ class UserServiceTest {
         );
 
         verify(repository, never()).update(any());
+    }
+
+    @Test
+    void shouldDeleteExistingUser() {
+        when(repository.existsById(1L)).thenReturn(true);
+
+        service.delete(1L);
+
+        verify(repository).existsById(1L);
+        verify(repository).deleteById(1L);
     }
 
     @Test
