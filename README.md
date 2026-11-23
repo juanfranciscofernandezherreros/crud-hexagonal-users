@@ -256,10 +256,11 @@ The test suite includes [`UserServiceTest.java`](src/test/java/com/example/crud/
 
 - Creating a user
 - Rejecting a duplicate email on creation
-- Retrieving a user by ID
+- Retrieving a user by ID and listing users
 - Handling a missing user
+- Updating an existing user and rejecting updates for missing users
 - Rejecting a duplicate email on update
-- Handling deletion of a missing user
+- Deleting an existing user and handling deletion of a missing user
 - Converting create/update DTOs into domain objects
 - Returning response DTOs for create, get, list and update
 - Delegating DELETE without changing its behavior
