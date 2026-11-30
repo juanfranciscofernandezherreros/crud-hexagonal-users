@@ -44,6 +44,12 @@ class UserPersistenceAdapterTest {
         adapter.save(new User(null, "Luis", "luis@example.com"));
         User third = adapter.save(new User(null, "Marta", "marta@example.com"));
 
+        PageResult<User> firstPage = adapter.findAll(new PageQuery(0, 2));
+
+        assertEquals(2, firstPage.content().size());
+        assertTrue(firstPage.hasNext());
+        assertFalse(firstPage.hasPrevious());
+
         PageResult<User> page = adapter.findAll(new PageQuery(1, 2));
 
         assertEquals(1, page.content().size());
