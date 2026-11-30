@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -51,6 +52,17 @@ public class GlobalExceptionHandler {
                 .body(new ApiValidationError(
                         VALIDATION_ERROR_CODE,
                         Map.of(exception.getField(), exception.getMessage())
+                ));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiValidationError> handleParameterTypeMismatch(
+            MethodArgumentTypeMismatchException exception) {
+
+        return ResponseEntity.badRequest()
+                .body(new ApiValidationError(
+                        VALIDATION_ERROR_CODE,
+                        Map.of(exception.getName(), "must be an integer")
                 ));
     }
 
