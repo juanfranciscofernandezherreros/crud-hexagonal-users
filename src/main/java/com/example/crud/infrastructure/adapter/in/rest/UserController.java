@@ -1,5 +1,6 @@
 package com.example.crud.infrastructure.adapter.in.rest;
 
+import com.example.crud.domain.model.PageQuery;
 import com.example.crud.domain.port.in.CreateUserUseCase;
 import com.example.crud.domain.port.in.DeleteUserUseCase;
 import com.example.crud.domain.port.in.GetAllUsersUseCase;
@@ -7,6 +8,7 @@ import com.example.crud.domain.port.in.GetUserUseCase;
 import com.example.crud.domain.port.in.UpdateUserUseCase;
 import com.example.crud.infrastructure.adapter.in.rest.dto.CreateUserRequest;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UpdateUserRequest;
+import com.example.crud.infrastructure.adapter.in.rest.dto.UserPageResponse;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UserResponse;
 import com.example.crud.infrastructure.adapter.in.rest.mapper.UserRestMapper;
 import jakarta.validation.Valid;
@@ -17,9 +19,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/users")
@@ -58,10 +59,12 @@ public class UserController {
     }
 
     @GetMapping
-    public List<UserResponse> getAll() {
-        return getAllUsers.getAll().stream()
-                .map(mapper::toResponse)
-                .toList();
+    public UserPageResponse getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return mapper.toPageResponse(
+                getAllUsers.getAll(new PageQuery(page, size))
+        );
     }
 
     @PutMapping("/{id}")

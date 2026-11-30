@@ -1,5 +1,7 @@
 package com.example.crud.infrastructure.adapter.in.rest;
 
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.in.CreateUserUseCase;
 import com.example.crud.domain.port.in.DeleteUserUseCase;
@@ -15,12 +17,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -29,11 +34,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserValidationHttpTest {
 
     private final CreateUserUseCase createUser = mock(CreateUserUseCase.class);
+    private final GetAllUsersUseCase getAllUsers = mock(GetAllUsersUseCase.class);
     private final UpdateUserUseCase updateUser = mock(UpdateUserUseCase.class);
     private final UserController controller = new UserController(
             createUser,
             mock(GetUserUseCase.class),
-            mock(GetAllUsersUseCase.class),
+            getAllUsers,
             updateUser,
             mock(DeleteUserUseCase.class),
             new UserRestMapper()
@@ -118,5 +124,52 @@ class UserValidationHttpTest {
                         && "Ana".equals(user.getName())
                         && "ana@example.com".equals(user.getEmail())
         ));
+    }
+
+    @Test
+    void getAllReturnsPageMetadataAndUsesDefaultParameters() throws Exception {
+        PageQuery query = new PageQuery(PageQuery.DEFAULT_PAGE, PageQuery.DEFAULT_SIZE);
+        when(getAllUsers.getAll(query)).thenReturn(new PageResult<>(
+                List.of(new User(1L, "Ana", "ana@example.com")),
+                0,
+                20,
+                1,
+                1,
+                false,
+                false
+        ));
+
+        mockMvc.perform(get("/users"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.hasNext").value(false))
+                .andExpect(jsonPath("$.content[0].name").value("Ana"));
+
+        verify(getAllUsers).getAll(query);
+    }
+
+    @Test
+    void getAllRejectsNegativePageWithStructuredBadRequest() throws Exception {
+        mockMvc.perform(get("/users").param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors.page")
+                        .value("page must be greater than or equal to 0"));
+
+        verifyNoInteractions(getAllUsers);
+    }
+
+    @Test
+    void getAllRejectsSizeAboveMaximumWithStructuredBadRequest() throws Exception {
+        mockMvc.perform(get("/users").param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors.size")
+                        .value("size must be between 1 and 100"));
+
+        verifyNoInteractions(getAllUsers);
     }
 }

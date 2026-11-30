@@ -1,6 +1,7 @@
 package com.example.crud.infrastructure.adapter.in.rest;
 
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
+import com.example.crud.domain.exception.InvalidPaginationException;
 import com.example.crud.domain.exception.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -40,6 +41,17 @@ public class GlobalExceptionHandler {
                 exception.getMessage(),
                 request.getRequestURI()
         );
+    }
+
+    @ExceptionHandler(InvalidPaginationException.class)
+    public ResponseEntity<ApiValidationError> handleInvalidPagination(
+            InvalidPaginationException exception) {
+
+        return ResponseEntity.badRequest()
+                .body(new ApiValidationError(
+                        VALIDATION_ERROR_CODE,
+                        Map.of(exception.getField(), exception.getMessage())
+                ));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

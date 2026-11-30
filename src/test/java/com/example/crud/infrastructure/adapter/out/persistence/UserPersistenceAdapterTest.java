@@ -1,14 +1,14 @@
 package com.example.crud.infrastructure.adapter.out.persistence;
 
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 import com.example.crud.infrastructure.adapter.out.persistence.mapper.UserPersistenceMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,19 +39,21 @@ class UserPersistenceAdapterTest {
     }
 
     @Test
-    void shouldReturnAllUsersAsDomainModels() {
+    void shouldReturnRequestedPageInStableIdOrder() {
         adapter.save(new User(null, "Ana", "ana@example.com"));
         adapter.save(new User(null, "Luis", "luis@example.com"));
+        User third = adapter.save(new User(null, "Marta", "marta@example.com"));
 
-        List<User> users = adapter.findAll();
+        PageResult<User> page = adapter.findAll(new PageQuery(1, 2));
 
-        assertEquals(2, users.size());
-        assertTrue(users.stream().anyMatch(user ->
-                "Ana".equals(user.getName())
-                        && "ana@example.com".equals(user.getEmail())));
-        assertTrue(users.stream().anyMatch(user ->
-                "Luis".equals(user.getName())
-                        && "luis@example.com".equals(user.getEmail())));
+        assertEquals(1, page.content().size());
+        assertEquals(third.getId(), page.content().get(0).getId());
+        assertEquals(1, page.page());
+        assertEquals(2, page.size());
+        assertEquals(3, page.totalElements());
+        assertEquals(2, page.totalPages());
+        assertFalse(page.hasNext());
+        assertTrue(page.hasPrevious());
     }
 
     @Test

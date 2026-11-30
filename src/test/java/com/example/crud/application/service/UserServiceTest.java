@@ -2,6 +2,8 @@ package com.example.crud.application.service;
 
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
 import com.example.crud.domain.exception.UserNotFoundException;
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.out.UserRepositoryPort;
 import org.junit.jupiter.api.Test;
@@ -83,18 +85,23 @@ class UserServiceTest {
     }
 
     @Test
-    void shouldReturnAllUsers() {
-        when(repository.findAll()).thenReturn(List.of(
-                new User(1L, "Ana", "ana@email.com"),
-                new User(2L, "Luis", "luis@email.com")
-        ));
+    void shouldReturnRequestedPage() {
+        PageQuery query = new PageQuery(1, 2);
+        PageResult<User> expected = new PageResult<>(
+                List.of(new User(3L, "Marta", "marta@email.com")),
+                1,
+                2,
+                3,
+                2,
+                false,
+                true
+        );
+        when(repository.findAll(query)).thenReturn(expected);
 
-        List<User> result = service.getAll();
+        PageResult<User> result = service.getAll(query);
 
-        assertEquals(2, result.size());
-        assertEquals("Ana", result.get(0).getName());
-        assertEquals("luis@email.com", result.get(1).getEmail());
-        verify(repository).findAll();
+        assertEquals(expected, result);
+        verify(repository).findAll(query);
     }
 
     @Test

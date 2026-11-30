@@ -1,8 +1,9 @@
 package com.example.crud.domain.port.out;
 
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface UserRepositoryPort {
@@ -11,7 +12,7 @@ public interface UserRepositoryPort {
 
     Optional<User> findById(Long id);
 
-    List<User> findAll();
+    PageResult<User> findAll(PageQuery query);
 
     User update(User user);
 

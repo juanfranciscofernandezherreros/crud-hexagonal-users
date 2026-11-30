@@ -1,10 +1,10 @@
 package com.example.crud.domain.port.in;
 
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
-
-import java.util.List;
 
 public interface GetAllUsersUseCase {
 
-    List<User> getAll();
+    PageResult<User> getAll(PageQuery query);
 }
