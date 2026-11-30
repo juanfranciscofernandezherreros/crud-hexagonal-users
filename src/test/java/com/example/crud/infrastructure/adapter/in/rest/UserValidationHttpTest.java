@@ -152,6 +152,16 @@ class UserValidationHttpTest {
     }
 
     @Test
+    void getAllRejectsNonNumericPageWithStructuredBadRequest() throws Exception {
+        mockMvc.perform(get("/users").param("page", "first"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors.page").value("must be an integer"));
+
+        verifyNoInteractions(getAllUsers);
+    }
+
+    @Test
     void getAllRejectsNegativePageWithStructuredBadRequest() throws Exception {
         mockMvc.perform(get("/users").param("page", "-1"))
                 .andExpect(status().isBadRequest())
