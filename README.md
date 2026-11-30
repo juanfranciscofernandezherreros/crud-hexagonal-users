@@ -35,7 +35,7 @@ Input ports (use cases) --> UserService (application)
                       JpaUserRepository + H2
 ~~~
 
-Key source files under \`src/main/java/com/example/crud\`:
+Key source files under `src/main/java/com/example/crud`:
 
 ~~~text
 com/example/crud/
@@ -79,12 +79,12 @@ com/example/crud/
 ~~~
 
 - **Domain:** user model, pagination contracts, business exceptions and input/output port interfaces. No dependency on Spring or JPA.
-- **Application:** \`UserService\` implements the five input ports and applies user-related rules.
+- **Application:** `UserService` implements the five input ports and applies user-related rules.
 - **REST input adapter:** exposes HTTP endpoints, validates request DTOs and maps pagination metadata to a response DTO.
-- **Persistence output adapter:** implements \`UserRepositoryPort\` using Spring Data JPA and translates between domain page types and Spring Data types.
-- **Configuration:** \`BeanConfiguration\` wires \`UserService\` to the repository port.
+- **Persistence output adapter:** implements `UserRepositoryPort` using Spring Data JPA and translates between domain page types and Spring Data types.
+- **Configuration:** `BeanConfiguration` wires `UserService` to the repository port.
 
-> **REST boundary:** \`UserController\` converts request DTOs to domain users and domain results to response DTOs using \`UserRestMapper\`. The public HTTP contract is independent of the domain model. [Follow the DTO and mapper tutorial](https://juanfranciscofernandezherreros.github.io/java-spring/dtos-mappers-arquitectura-hexagonal/es/).
+> **REST boundary:** `UserController` converts request DTOs to domain users and domain results to response DTOs using `UserRestMapper`. The public HTTP contract is independent of the domain model. [Follow the DTO and mapper tutorial](https://juanfranciscofernandezherreros.github.io/java-spring/dtos-mappers-arquitectura-hexagonal/es/).
 
 ## Prerequisites
 
@@ -115,33 +115,33 @@ java -jar target/crud-hexagonal-users-0.0.1-SNAPSHOT.jar
 
 ## Database configuration
 
-The default configuration is in [\`src/main/resources/application.properties\`](src/main/resources/application.properties):
+The default configuration is in [`src/main/resources/application.properties`](src/main/resources/application.properties):
 
 | Setting | Value |
 | --- | --- |
-| JDBC URL | \`jdbc:h2:mem:usersdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE\` |
-| Username | \`sa\` |
+| JDBC URL | `jdbc:h2:mem:usersdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE` |
+| Username | `sa` |
 | Password | Empty |
-| Hibernate schema mode | \`create-drop\` |
-| H2 console | \`http://localhost:8080/h2-console\` |
+| Hibernate schema mode | `create-drop` |
+| H2 console | `http://localhost:8080/h2-console` |
 
-To inspect the database while the app is running, open the H2 console and use the JDBC URL and credentials above. The \`users\` table is mapped by \`UserEntity\`; the \`email\` column has a unique constraint.
+To inspect the database while the app is running, open the H2 console and use the JDBC URL and credentials above. The `users` table is mapped by `UserEntity`; the `email` column has a unique constraint.
 
-**Data is temporary:** the database is in memory, and the schema is recreated for each application run. The H2 console and \`create-drop\` configuration are intended for local development, not production.
+**Data is temporary:** the database is in memory, and the schema is recreated for each application run. The H2 console and `create-drop` configuration are intended for local development, not production.
 
 ## REST API
 
-Base URL: \`http://localhost:8080/users\`
+Base URL: `http://localhost:8080/users`
 
 | Method | Endpoint | Purpose | Success response |
 | --- | --- | --- | --- |
-| \`POST\` | \`/users\` | Create a user | \`200 OK\` + user JSON |
-| \`GET\` | \`/users?page=0&size=20\` | List a page of users | \`200 OK\` + paginated JSON |
-| \`GET\` | \`/users/{id}\` | Get a user by ID | \`200 OK\` + user JSON |
-| \`PUT\` | \`/users/{id}\` | Replace name and email | \`200 OK\` + user JSON |
-| \`DELETE\` | \`/users/{id}\` | Delete a user | \`200 OK\` + empty body |
+| `POST` | `/users` | Create a user | `200 OK` + user JSON |
+| `GET` | `/users?page=0&size=20` | List a page of users | `200 OK` + paginated JSON |
+| `GET` | `/users/{id}` | Get a user by ID | `200 OK` + user JSON |
+| `PUT` | `/users/{id}` | Replace name and email | `200 OK` + user JSON |
+| `DELETE` | `/users/{id}` | Delete a user | `200 OK` + empty body |
 
-The page index is zero-based. If omitted, \`page=0\` and \`size=20\` are used. The maximum page size is 100. Results have a stable ascending order by user ID so records do not move arbitrarily between page requests. A negative page, a size below 1 or a size above 100 returns a structured \`400 Bad Request\`.
+The page index is zero-based. If omitted, `page=0` and `size=20` are used. The maximum page size is 100. Results have a stable ascending order by user ID so records do not move arbitrarily between page requests. A negative page, a size below 1 or a size above 100 returns a structured `400 Bad Request`.
 
 ### Paginated response
 
@@ -165,16 +165,16 @@ The list endpoint returns an envelope instead of a bare JSON array:
 }
 ~~~
 
-The metadata allows a client to render navigation without knowing anything about JPA. \`content\` contains the same \`UserResponse\` objects returned by the single-user endpoints.
+The metadata allows a client to render navigation without knowing anything about JPA. `content` contains the same `UserResponse` objects returned by the single-user endpoints.
 
 ### Request and response format
 
-\`POST\` and \`PUT\` accept a JSON object with the following fields:
+`POST` and `PUT` accept a JSON object with the following fields:
 
 | Field | Type | Validation |
 | --- | --- | --- |
-| \`name\` | string | Required and must not be blank (\`@NotBlank\`) |
-| \`email\` | string | Required, not blank and a valid email format (\`@NotBlank\`, \`@Email\`) |
+| `name` | string | Required and must not be blank (`@NotBlank`) |
+| `email` | string | Required, not blank and a valid email format (`@NotBlank`, `@Email`) |
 
 Example request:
 
@@ -185,7 +185,7 @@ Example request:
 }
 ~~~
 
-Successful create, get and update responses serialize \`UserResponse\` DTOs, not domain \`User\` objects:
+Successful create, get and update responses serialize `UserResponse` DTOs, not domain `User` objects:
 
 ~~~json
 {
@@ -241,15 +241,15 @@ IDs in these examples are illustrative; use an ID returned by your running appli
 
 ## Validation and error handling
 
-Business exceptions are defined in the domain and translated to HTTP by \`GlobalExceptionHandler\` in the REST adapter:
+Business exceptions are defined in the domain and translated to HTTP by `GlobalExceptionHandler` in the REST adapter:
 
 | Scenario | HTTP status | Response body |
 | --- | --- | --- |
-| User does not exist | \`404 Not Found\` | \`ApiError\` JSON |
-| Email already belongs to a user | \`409 Conflict\` | \`ApiError\` JSON |
-| Invalid \`POST\`/\`PUT\` request fields | \`400 Bad Request\` | JSON object mapping field names to validation messages |
-| Invalid pagination parameters | \`400 Bad Request\` | \`ApiValidationError\` with \`page\` or \`size\` |
-| Unhandled exception | \`500 Internal Server Error\` | \`ApiError\` JSON with generic message |
+| User does not exist | `404 Not Found` | `ApiError` JSON |
+| Email already belongs to a user | `409 Conflict` | `ApiError` JSON |
+| Invalid `POST`/`PUT` request fields | `400 Bad Request` | JSON object mapping field names to validation messages |
+| Invalid pagination parameters | `400 Bad Request` | `ApiValidationError` with `page` or `size` |
+| Unhandled exception | `500 Internal Server Error` | `ApiError` JSON with generic message |
 
 Example validation response:
 
@@ -262,9 +262,9 @@ Example validation response:
 }
 ~~~
 
-The constraints for create/update requests live on \`CreateUserRequest\` and \`UpdateUserRequest\`, both inside the REST input adapter. Pagination has a separate domain value object, \`PageQuery\`, that protects the application port from invalid ranges without importing Jakarta Validation or Spring MVC.
+The constraints for create/update requests live on `CreateUserRequest` and `UpdateUserRequest`, both inside the REST input adapter. Pagination has a separate domain value object, `PageQuery`, that protects the application port from invalid ranges without importing Jakarta Validation or Spring MVC.
 
-The application checks email uniqueness before creation or an email change to return a quick, readable domain error. That check alone is not concurrency-safe: two requests can both observe that an email is free. The database therefore owns a named unique constraint, \`uk_users_email\`, and \`UserPersistenceAdapter\` translates only a violation of that constraint into \`EmailAlreadyExistsException\`. The REST adapter maps that domain exception to \`409 Conflict\`.
+The application checks email uniqueness before creation or an email change to return a quick, readable domain error. That check alone is not concurrency-safe: two requests can both observe that an email is free. The database therefore owns a named unique constraint, `uk_users_email`, and `UserPersistenceAdapter` translates only a violation of that constraint into `EmailAlreadyExistsException`. The REST adapter maps that domain exception to `409 Conflict`.
 
 ## Tests
 
@@ -280,15 +280,15 @@ For the same verification lifecycle used by CI:
 mvn -B clean verify
 ~~~
 
-The suite uses **JUnit 5**, **Mockito**, **MockMvc**, \`@DataJpaTest\` and a full H2-backed Spring context. It covers application rules, REST DTO mapping, HTTP validation and pagination errors, JPA persistence and page metadata, the email unique constraint, and concurrent writes. The persistence pagination test requests a later page and checks the stable ID order, content and total-page metadata.
+The suite uses **JUnit 5**, **Mockito**, **MockMvc**, `@DataJpaTest` and a full H2-backed Spring context. It covers application rules, REST DTO mapping, HTTP validation and pagination errors, JPA persistence and page metadata, the email unique constraint, and concurrent writes. The persistence pagination test requests a later page and checks the stable ID order, content and total-page metadata.
 
 ## Current scope and possible improvements
 
-The list endpoint now supports offset pagination with a fixed ascending ID order and a maximum size of 100. It uses a total count to report \`totalElements\` and \`totalPages\`; on very large tables, that count can become expensive. A future read-heavy endpoint may prefer a \`Slice\`-style contract or cursor pagination if exact totals are not required.
+The list endpoint now supports offset pagination with a fixed ascending ID order and a maximum size of 100. It uses a total count to report `totalElements` and `totalPages`; on very large tables, that count can become expensive. A future read-heavy endpoint may prefer a `Slice`-style contract or cursor pagination if exact totals are not required.
 
-Sorting and filtering are intentionally not included in this change. Adding them should start with explicit application-level query criteria and a bounded set of supported fields, not by exposing Spring Data's \`Sort\` or \`Pageable\` in the domain.
+Sorting and filtering are intentionally not included in this change. Adding them should start with explicit application-level query criteria and a bounded set of supported fields, not by exposing Spring Data's `Sort` or `Pageable` in the domain.
 
-The API response for \`GET /users\` has changed from a bare array to a paginated envelope. Existing clients must read the \`content\` property and should use the metadata for navigation.
+The API response for `GET /users` has changed from a bare array to a paginated envelope. Existing clients must read the `content` property and should use the metadata for navigation.
 
 ## Related articles
 
