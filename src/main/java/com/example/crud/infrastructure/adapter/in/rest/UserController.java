@@ -60,8 +60,8 @@ public class UserController {
 
     @GetMapping
     public UserPageResponse getAll(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "" + PageQuery.DEFAULT_PAGE) int page,
+            @RequestParam(defaultValue = "" + PageQuery.DEFAULT_SIZE) int size) {
         return mapper.toPageResponse(
                 getAllUsers.getAll(new PageQuery(page, size))
         );
