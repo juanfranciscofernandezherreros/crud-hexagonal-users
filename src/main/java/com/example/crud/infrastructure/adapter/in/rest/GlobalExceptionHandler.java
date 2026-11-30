@@ -1,11 +1,13 @@
 package com.example.crud.infrastructure.adapter.in.rest;
 
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
+import com.example.crud.domain.exception.InvalidPaginationException;
 import com.example.crud.domain.exception.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -40,6 +42,28 @@ public class GlobalExceptionHandler {
                 exception.getMessage(),
                 request.getRequestURI()
         );
+    }
+
+    @ExceptionHandler(InvalidPaginationException.class)
+    public ResponseEntity<ApiValidationError> handleInvalidPagination(
+            InvalidPaginationException exception) {
+
+        return ResponseEntity.badRequest()
+                .body(new ApiValidationError(
+                        VALIDATION_ERROR_CODE,
+                        Map.of(exception.getField(), exception.getMessage())
+                ));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiValidationError> handleParameterTypeMismatch(
+            MethodArgumentTypeMismatchException exception) {
+
+        return ResponseEntity.badRequest()
+                .body(new ApiValidationError(
+                        VALIDATION_ERROR_CODE,
+                        Map.of(exception.getName(), "must be an integer")
+                ));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

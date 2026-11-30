@@ -1,6 +1,8 @@
 package com.example.crud.infrastructure.adapter.out.persistence;
 
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.out.UserRepositoryPort;
 import com.example.crud.infrastructure.adapter.out.persistence.entity.UserEntity;
@@ -8,9 +10,12 @@ import com.example.crud.infrastructure.adapter.out.persistence.mapper.UserPersis
 import com.example.crud.infrastructure.adapter.out.persistence.repository.JpaUserRepository;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -38,11 +43,27 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     }
 
     @Override
-    public List<User> findAll() {
-        return repository.findAll()
-                .stream()
-                .map(mapper::toDomain)
-                .toList();
+    public PageResult<User> findAll(PageQuery query) {
+        Pageable pageable = PageRequest.of(
+                query.page(),
+                query.size(),
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+
+        Page<UserEntity> result = repository.findAll(pageable);
+
+        return new PageResult<>(
+                result.getContent()
+                        .stream()
+                        .map(mapper::toDomain)
+                        .toList(),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages(),
+                result.hasNext(),
+                result.hasPrevious()
+        );
     }
 
     @Override

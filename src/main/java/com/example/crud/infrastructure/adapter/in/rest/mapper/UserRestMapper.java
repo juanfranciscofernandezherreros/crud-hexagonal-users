@@ -1,8 +1,10 @@
 package com.example.crud.infrastructure.adapter.in.rest.mapper;
 
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 import com.example.crud.infrastructure.adapter.in.rest.dto.CreateUserRequest;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UpdateUserRequest;
+import com.example.crud.infrastructure.adapter.in.rest.dto.UserPageResponse;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UserResponse;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +16,20 @@ public class UserRestMapper {
                 user.getId(),
                 user.getName(),
                 user.getEmail()
+        );
+    }
+
+    public UserPageResponse toPageResponse(PageResult<User> page) {
+        return new UserPageResponse(
+                page.content().stream()
+                        .map(this::toResponse)
+                        .toList(),
+                page.page(),
+                page.size(),
+                page.totalElements(),
+                page.totalPages(),
+                page.hasNext(),
+                page.hasPrevious()
         );
     }
 

@@ -1,5 +1,7 @@
 package com.example.crud.infrastructure.adapter.in.rest;
 
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.in.CreateUserUseCase;
 import com.example.crud.domain.port.in.DeleteUserUseCase;
@@ -8,6 +10,7 @@ import com.example.crud.domain.port.in.GetUserUseCase;
 import com.example.crud.domain.port.in.UpdateUserUseCase;
 import com.example.crud.infrastructure.adapter.in.rest.dto.CreateUserRequest;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UpdateUserRequest;
+import com.example.crud.infrastructure.adapter.in.rest.dto.UserPageResponse;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UserResponse;
 import com.example.crud.infrastructure.adapter.in.rest.mapper.UserRestMapper;
 import org.junit.jupiter.api.Test;
@@ -71,15 +74,27 @@ class UserRestBoundaryTest {
     @Test
     void getAndListReturnResponseDtos() {
         when(get.getById(1L)).thenReturn(new User(1L, "Ana", "ana@example.com"));
-        when(list.getAll()).thenReturn(List.of(
-                new User(1L, "Ana", "ana@example.com"),
-                new User(2L, "Luis", "luis@example.com")
+
+        PageQuery query = new PageQuery(0, 2);
+        when(list.getAll(query)).thenReturn(new PageResult<>(
+                List.of(
+                        new User(1L, "Ana", "ana@example.com"),
+                        new User(2L, "Luis", "luis@example.com")
+                ),
+                0,
+                2,
+                2,
+                1,
+                false,
+                false
         ));
 
         assertEquals("ana@example.com", controller.getById(1L).email());
-        List<UserResponse> responses = controller.getAll();
-        assertEquals(2, responses.size());
-        assertEquals("Luis", responses.get(1).name());
+        UserPageResponse page = controller.getAll(0, 2);
+        assertEquals(2, page.content().size());
+        assertEquals(2, page.totalElements());
+        assertEquals(1, page.totalPages());
+        assertEquals("Luis", page.content().get(1).name());
     }
 
     @Test

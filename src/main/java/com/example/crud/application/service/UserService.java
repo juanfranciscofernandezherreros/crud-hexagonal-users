@@ -2,6 +2,8 @@ package com.example.crud.application.service;
 
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
 import com.example.crud.domain.exception.UserNotFoundException;
+import com.example.crud.domain.model.PageQuery;
+import com.example.crud.domain.model.PageResult;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.in.CreateUserUseCase;
 import com.example.crud.domain.port.in.DeleteUserUseCase;
@@ -9,8 +11,6 @@ import com.example.crud.domain.port.in.GetAllUsersUseCase;
 import com.example.crud.domain.port.in.GetUserUseCase;
 import com.example.crud.domain.port.in.UpdateUserUseCase;
 import com.example.crud.domain.port.out.UserRepositoryPort;
-
-import java.util.List;
 
 public class UserService implements
         CreateUserUseCase,
@@ -41,9 +41,8 @@ public class UserService implements
     }
 
     @Override
-    public List<User> getAll() {
-        //TODO Add pagination when the use case needs to handle large user collections.
-        return repository.findAll();
+    public PageResult<User> getAll(PageQuery query) {
+        return repository.findAll(query);
     }
 
     @Override
