@@ -8,6 +8,7 @@ import com.example.crud.infrastructure.adapter.in.rest.dto.UserPageResponse;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UserResponse;
 import org.springframework.stereotype.Component;
 
+@Component
 public class UserRestMapper {
 
     public UserResponse toResponse(User user) {
