@@ -30,18 +30,22 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 class UserValidationHttpTest {
 
     private final CreateUserUseCase createUser = mock(CreateUserUseCase.class);
     private final GetAllUsersUseCase getAllUsers = mock(GetAllUsersUseCase.class);
     private final UpdateUserUseCase updateUser = mock(UpdateUserUseCase.class);
+    private final DeleteUserUseCase deleteUser = mock(DeleteUserUseCase.class);
     private final UserController controller = new UserController(
             createUser,
             mock(GetUserUseCase.class),
             getAllUsers,
             updateUser,
-            mock(DeleteUserUseCase.class),
+            deleteUser,
             new UserRestMapper()
     );
 
@@ -114,7 +118,8 @@ class UserValidationHttpTest {
                                   "email": "ana@example.com"
                                 }
                                 """))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/users/1"))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Ana"))
                 .andExpect(jsonPath("$.email").value("ana@example.com"));
@@ -124,6 +129,14 @@ class UserValidationHttpTest {
                         && "Ana".equals(user.getName())
                         && "ana@example.com".equals(user.getEmail())
         ));
+    }
+
+    @Test
+    void deleteReturnsNoContent() throws Exception {
+        mockMvc.perform(delete("/users/1"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+        verify(deleteUser).delete(1L);
     }
 
     @Test
