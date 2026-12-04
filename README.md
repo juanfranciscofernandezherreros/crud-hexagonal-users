@@ -135,11 +135,11 @@ Base URL: `http://localhost:8080/users`
 
 | Method | Endpoint | Purpose | Success response |
 | --- | --- | --- | --- |
-| `POST` | `/users` | Create a user | `200 OK` + user JSON |
+| `POST` | `/users` | Create a user | `201 Created` + user JSON + `Location` |
 | `GET` | `/users?page=0&size=20` | List a page of users | `200 OK` + paginated JSON |
 | `GET` | `/users/{id}` | Get a user by ID | `200 OK` + user JSON |
 | `PUT` | `/users/{id}` | Replace name and email | `200 OK` + user JSON |
-| `DELETE` | `/users/{id}` | Delete a user | `200 OK` + empty body |
+| `DELETE` | `/users/{id}` | Delete a user | `204 No Content` + empty body |
 
 The page index is zero-based. If omitted, `page=0` and `size=20` are used. The maximum page size is 100. Results have a stable ascending order by user ID so records do not move arbitrarily between page requests. A negative page, a size below 1 or a size above 100 returns a structured `400 Bad Request`.
 
