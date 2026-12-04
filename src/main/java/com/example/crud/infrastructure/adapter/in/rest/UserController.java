@@ -12,6 +12,10 @@ import com.example.crud.infrastructure.adapter.in.rest.dto.UserPageResponse;
 import com.example.crud.infrastructure.adapter.in.rest.dto.UserResponse;
 import com.example.crud.infrastructure.adapter.in.rest.mapper.UserRestMapper;
 import jakarta.validation.Valid;
+import java.net.URI;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,8 +53,9 @@ public class UserController {
     }
 
     @PostMapping
-    public UserResponse create(@Valid @RequestBody CreateUserRequest request) {
-        return mapper.toResponse(createUser.create(mapper.toDomain(request)));
+    public ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
+        UserResponse response = mapper.toResponse(createUser.create(mapper.toDomain(request)));
+        return ResponseEntity.created(URI.create("/users/" + response.id())).body(response);
     }
 
     @GetMapping("/{id}")
@@ -75,6 +80,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         deleteUser.delete(id);
     }
