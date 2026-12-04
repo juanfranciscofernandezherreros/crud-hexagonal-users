@@ -65,7 +65,7 @@ class UserRestBoundaryTest {
                 && "ana@example.com".equals(user.getEmail()))))
                 .thenReturn(new User(1L, "Ana", "ana@example.com"));
 
-        UserResponse response = controller.create(new CreateUserRequest("Ana", "ana@example.com"));
+        UserResponse response = controller.create(new CreateUserRequest("Ana", "ana@example.com")).getBody();
 
         assertEquals(1L, response.id());
         assertEquals("Ana", response.name());
