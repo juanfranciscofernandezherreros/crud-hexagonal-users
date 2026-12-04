@@ -282,6 +282,12 @@ mvn -B clean verify
 
 The suite uses **JUnit 5**, **Mockito**, **MockMvc**, `@DataJpaTest` and a full H2-backed Spring context. It covers application rules, REST DTO mapping, HTTP validation and pagination errors, JPA persistence and page metadata, the email unique constraint, and concurrent writes. The persistence pagination test requests a later page and checks the stable ID order, content and total-page metadata.
 
+### Architecture checks
+
+`ArchitectureTest` uses ArchUnit with JUnit 5 to check production bytecode: domain independence, application isolation from infrastructure and web/persistence APIs, REST isolation from concrete services and output adapters, and placement of JPA entities and REST controllers.
+
+Run only these rules with `mvn -Dtest=ArchitectureTest test`, or include them in the existing `mvn -B clean verify` lifecycle. The rules protect static dependencies; they do not prove transaction or runtime behavior.
+
 ## Current scope and possible improvements
 
 The list endpoint now supports offset pagination with a fixed ascending ID order and a maximum size of 100. It uses a total count to report `totalElements` and `totalPages`; on very large tables, that count can become expensive. A future read-heavy endpoint may prefer a `Slice`-style contract or cursor pagination if exact totals are not required.
