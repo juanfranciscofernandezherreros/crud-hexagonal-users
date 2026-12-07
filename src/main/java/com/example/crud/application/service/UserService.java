@@ -12,6 +12,9 @@ import com.example.crud.domain.port.in.GetUserUseCase;
 import com.example.crud.domain.port.in.UpdateUserUseCase;
 import com.example.crud.domain.port.out.UserRepositoryPort;
 
+import org.springframework.transaction.annotation.Transactional;
+
+@Transactional(readOnly = true)
 public class UserService implements
         CreateUserUseCase,
         GetUserUseCase,
@@ -26,6 +29,7 @@ public class UserService implements
     }
 
     @Override
+    @Transactional
     public User create(User user) {
         if (repository.existsByEmail(user.getEmail())) {
             throw new EmailAlreadyExistsException(user.getEmail());
@@ -46,6 +50,7 @@ public class UserService implements
     }
 
     @Override
+    @Transactional
     public User update(Long id, User user) {
         User existing = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(id));
@@ -65,6 +70,7 @@ public class UserService implements
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new UserNotFoundException(id);
