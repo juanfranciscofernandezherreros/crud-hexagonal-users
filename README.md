@@ -288,6 +288,10 @@ The suite uses **JUnit 5**, **Mockito**, **MockMvc**, `@DataJpaTest` and a full 
 
 Run only these rules with `mvn -Dtest=ArchitectureTest test`, or include them in the existing `mvn -B clean verify` lifecycle. The rules protect static dependencies; they do not prove transaction or runtime behavior.
 
+### Transaction boundaries
+
+Spring-managed `UserService` defines read-only transactions by default and overrides creation, update and deletion with read-write `@Transactional` methods. The domain and ports remain framework-free. The application intentionally depends on Spring transaction annotations, not web or JPA APIs. Calls must pass through the Spring proxy; direct `new UserService(...)` calls do not start transactions. The database unique constraint and `saveAndFlush` remain necessary for concurrent email conflicts. `UserTransactionTest` checks proxying, rollback participation and standalone commit. Read-only is a hint, not a security guarantee.
+
 ## Current scope and possible improvements
 
 The list endpoint now supports offset pagination with a fixed ascending ID order and a maximum size of 100. It uses a total count to report `totalElements` and `totalPages`; on very large tables, that count can become expensive. A future read-heavy endpoint may prefer a `Slice`-style contract or cursor pagination if exact totals are not required.
