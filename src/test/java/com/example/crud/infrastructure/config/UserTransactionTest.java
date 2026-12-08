@@ -1,5 +1,6 @@
 package com.example.crud.infrastructure.config;
 
+import org.springframework.context.annotation.Import;
 import com.example.crud.domain.model.User;
 import com.example.crud.domain.port.in.CreateUserUseCase;
 import com.example.crud.domain.port.in.GetUserUseCase;
@@ -16,6 +17,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@Import(PostgresTestConfiguration.class)
 class UserTransactionTest {
 
     @Autowired CreateUserUseCase create;

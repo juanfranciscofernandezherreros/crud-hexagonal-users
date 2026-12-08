@@ -1,5 +1,8 @@
 package com.example.crud.infrastructure.adapter.out.persistence;
 
+import org.springframework.context.annotation.Import;
+import com.example.crud.infrastructure.config.PostgresTestConfiguration;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
 import com.example.crud.domain.model.PageQuery;
 import com.example.crud.domain.model.PageResult;
@@ -8,7 +11,6 @@ import com.example.crud.infrastructure.adapter.out.persistence.mapper.UserPersis
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.context.annotation.Import;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,11 +19,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
-@Import({UserPersistenceAdapter.class, UserPersistenceMapper.class})
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import({UserPersistenceAdapter.class, UserPersistenceMapper.class, PostgresTestConfiguration.class})
 class UserPersistenceAdapterTest {
 
     @Autowired
     private UserPersistenceAdapter adapter;
+
+    @Autowired
+    private javax.sql.DataSource dataSource;
+
+    @Test
+    void shouldUsePostgreSQLInsteadOfH2() throws java.sql.SQLException {
+        try (var connection = dataSource.getConnection()) {
+            assertEquals("PostgreSQL", connection.getMetaData().getDatabaseProductName());
+        }
+    }
 
     @Test
     void shouldPersistAndReadUserThroughRepositoryPort() {

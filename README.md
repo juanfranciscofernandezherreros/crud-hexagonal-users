@@ -8,7 +8,7 @@ The project focuses on separating business use cases from HTTP and database conc
 
 - Java 21
 - Spring Boot 3.5.6 (Spring Web, Bean Validation and Spring Data JPA)
-- H2 in-memory database
+- H2 in-memory database for local development; PostgreSQL 16 via Testcontainers for integration tests
 - Maven
 - JUnit 5, Mockito and Spring Boot Test (unit and persistence integration tests)
 
@@ -90,6 +90,7 @@ com/example/crud/
 
 - **JDK 21**
 - **Maven 3.9+** installed and available on your PATH
+- **Docker** running and accessible for integration tests (`docker info`)
 
 ## Run locally
 
@@ -268,6 +269,10 @@ The application checks email uniqueness before creation or an email change to re
 
 ## Tests
 
+Integration tests require a running Docker engine. Spring Boot manages a `postgres:16-alpine` Testcontainers bean per test context via `@ServiceConnection`; the JDBC connection details override local H2 settings. The JPA slice disables embedded database replacement, and the persistence, concurrency and transaction tests all import `PostgresTestConfiguration`. Unit and standalone REST tests do not require Docker. A JDBC metadata assertion verifies that the JPA slice actually uses PostgreSQL. H2 remains the default for `spring-boot:run`; this is not a production migration.
+
+Run only the database integration tests with `mvn -Dtest=UserPersistenceAdapterTest,UserPersistenceConcurrencyTest,UserTransactionTest test`.
+
 Run the tests with:
 
 ~~~bash
@@ -280,7 +285,7 @@ For the same verification lifecycle used by CI:
 mvn -B clean verify
 ~~~
 
-The suite uses **JUnit 5**, **Mockito**, **MockMvc**, `@DataJpaTest` and a full H2-backed Spring context. It covers application rules, REST DTO mapping, HTTP validation and pagination errors, JPA persistence and page metadata, the email unique constraint, and concurrent writes. The persistence pagination test requests a later page and checks the stable ID order, content and total-page metadata.
+The suite uses **JUnit 5**, **Mockito**, **MockMvc**, `@DataJpaTest` and PostgreSQL-backed Spring contexts. It covers application rules, REST DTO mapping, HTTP validation and pagination errors, JPA persistence and page metadata, the email unique constraint, and concurrent writes. The persistence pagination test requests a later page and checks the stable ID order, content and total-page metadata.
 
 ### Architecture checks
 

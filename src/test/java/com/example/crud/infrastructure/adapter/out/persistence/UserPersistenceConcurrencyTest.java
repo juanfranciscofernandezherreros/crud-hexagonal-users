@@ -1,5 +1,7 @@
 package com.example.crud.infrastructure.adapter.out.persistence;
 
+import org.springframework.context.annotation.Import;
+import com.example.crud.infrastructure.config.PostgresTestConfiguration;
 import com.example.crud.application.service.UserService;
 import com.example.crud.domain.exception.EmailAlreadyExistsException;
 import com.example.crud.domain.model.User;
@@ -23,6 +25,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.spy;
 
 @SpringBootTest
+@Import(PostgresTestConfiguration.class)
 class UserPersistenceConcurrencyTest {
 
     private static final String EMAIL = "shared@example.com";
