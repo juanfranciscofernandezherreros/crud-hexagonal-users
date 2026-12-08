@@ -26,6 +26,16 @@ class UserPersistenceAdapterTest {
     @Autowired
     private UserPersistenceAdapter adapter;
 
+    @Autowired
+    private javax.sql.DataSource dataSource;
+
+    @Test
+    void shouldUsePostgreSQLInsteadOfH2() throws java.sql.SQLException {
+        try (var connection = dataSource.getConnection()) {
+            assertEquals("PostgreSQL", connection.getMetaData().getDatabaseProductName());
+        }
+    }
+
     @Test
     void shouldPersistAndReadUserThroughRepositoryPort() {
         User saved = adapter.save(new User(null, "Ana", "ana@example.com"));
